@@ -1,6 +1,6 @@
 <?php
 /**
- * AI-Solutions — Admin Dashboard
+ * AI-Solutions — Admin Dashboard (Galactic Dark Theme)
  */
 require_once __DIR__ . '/config.php';
 
@@ -77,24 +77,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         elseif ($action === 'add_gallery') {
             $title = trim($_POST['title'] ?? '');
             $description = trim($_POST['description'] ?? '');
-            $icon = trim($_POST['icon'] ?? '📷');
             $color_theme = trim($_POST['color_theme'] ?? 'purple');
 
             if ($title === '' || $description === '') {
                 setFlash('error', 'All fields are required.');
+            } elseif (!isset($_FILES['gallery_image']) || $_FILES['gallery_image']['error'] !== UPLOAD_ERR_OK) {
+                setFlash('error', 'Image file is required for gallery items.');
             } else {
-                try {
-                    $stmt = $db->prepare("INSERT INTO gallery (title, description, icon, color_theme) VALUES (:title, :description, :icon, :color_theme)");
-                    $stmt->execute([
-                        ':title' => $title,
-                        ':description' => $description,
-                        ':icon' => $icon,
-                        ':color_theme' => $color_theme
-                    ]);
-                    setFlash('success', 'Gallery item added successfully.');
-                } catch (PDOException $e) {
-                    error_log('Add gallery error: ' . $e->getMessage());
-                    setFlash('error', 'Failed to add gallery item.');
+                $file = $_FILES['gallery_image'];
+                $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+                $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+                if (!in_array($fileExt, $allowedExtensions)) {
+                    setFlash('error', 'Invalid file type. Allowed formats: JPG, JPEG, PNG, GIF, WEBP, SVG.');
+                } elseif ($file['size'] > 5 * 1024 * 1024) { // 5MB limit
+                    setFlash('error', 'File size exceeds 5MB limit.');
+                } else {
+                    // Create directory if not exists
+                    $uploadDir = __DIR__ . '/uploads/';
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0777, true);
+                    }
+
+                    // Save with a unique name
+                    $uniqueName = bin2hex(random_bytes(8)) . '.' . $fileExt;
+                    $destPath = $uploadDir . $uniqueName;
+
+                    if (move_uploaded_file($file['tmp_name'], $destPath)) {
+                        $dbPath = 'uploads/' . $uniqueName;
+                        try {
+                            $stmt = $db->prepare("INSERT INTO gallery (title, description, icon, color_theme) VALUES (:title, :description, :icon, :color_theme)");
+                            $stmt->execute([
+                                ':title' => $title,
+                                ':description' => $description,
+                                ':icon' => $dbPath,
+                                ':color_theme' => $color_theme
+                            ]);
+                            setFlash('success', 'Gallery item uploaded and added successfully.');
+                        } catch (PDOException $e) {
+                            error_log('Add gallery error: ' . $e->getMessage());
+                            // Cleanup uploaded file on DB fail
+                            if (file_exists($destPath)) {
+                                unlink($destPath);
+                            }
+                            setFlash('error', 'Failed to save gallery item to database.');
+                        }
+                    } else {
+                        setFlash('error', 'Failed to save uploaded file on server.');
+                    }
                 }
             }
         }
@@ -103,6 +133,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $id = (int)($_POST['gallery_id'] ?? 0);
             if ($id > 0) {
                 try {
+                    // Get icon column to delete image from disk if it's an uploaded file
+                    $stmt = $db->prepare("SELECT icon FROM gallery WHERE id = :id");
+                    $stmt->execute([':id' => $id]);
+                    $item = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                    if ($item && str_starts_with($item['icon'], 'uploads/')) {
+                        $filePath = __DIR__ . '/' . $item['icon'];
+                        if (file_exists($filePath)) {
+                            unlink($filePath);
+                        }
+                    }
+
                     $stmt = $db->prepare("DELETE FROM gallery WHERE id = :id");
                     $stmt->execute([':id' => $id]);
                     setFlash('success', 'Gallery item deleted successfully.');
@@ -168,8 +210,8 @@ try {
       <a href="dashboard.php?tab=gallery" class="<?= $tab === 'gallery' ? 'active' : '' ?>">🖼️ &nbsp;Gallery (<?= $galleryCount ?>)</a>
     </nav>
     <div class="sidebar-footer">
-      <p style="font-size:.78rem;color:var(--text-light);margin-bottom:8px;">
-        Signed in as <strong style="color:var(--text)"><?= e($_SESSION['username'] ?? 'Admin') ?></strong>
+      <p style="font-size:.78rem;color:var(--gray);margin-bottom:8px;">
+        Signed in as <strong style="color:var(--pearl)"><?= e($_SESSION['username'] ?? 'Admin') ?></strong>
       </p>
       <a href="logout.php" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;">Sign Out</a>
     </div>
@@ -225,7 +267,7 @@ try {
               <tbody>
                 <?php foreach ($inquiries as $row): ?>
                 <tr>
-                  <td style="color:var(--text-light);font-weight:600;"><?= e((string)$row['id']) ?></td>
+                  <td style="color:var(--gray);font-weight:600;"><?= e((string)$row['id']) ?></td>
                   <td>
                     <?php if ($row['username']): ?>
                       <span class="user-pill"><?= e($row['username']) ?></span>
@@ -235,18 +277,18 @@ try {
                   </td>
                   <td>
                     <strong><?= e($row['name']) ?></strong>
-                    <span style="display:block;font-size:.78rem;color:var(--accent);font-weight:600;"><?= e($row['job_title'] ?: '—') ?></span>
-                    <span style="font-size:.78rem;color:var(--text-light)">
-                      <a href="mailto:<?= e($row['email']) ?>"><?= e($row['email']) ?></a>
+                    <span style="display:block;font-size:.78rem;color:var(--cyan);font-weight:600;"><?= e($row['job_title'] ?: '—') ?></span>
+                    <span style="font-size:.78rem;color:var(--gray)">
+                      <a href="mailto:<?= e($row['email']) ?>" style="color:var(--indigo-2);"><?= e($row['email']) ?></a>
                       <?= $row['phone'] ? ' · ' . e($row['phone']) : '' ?>
                     </span>
                   </td>
                   <td>
                     <span style="font-weight:600;"><?= e($row['company'] ?: '—') ?></span>
-                    <span style="display:block;font-size:.78rem;color:var(--text-light)"><?= e($row['country'] ?: '—') ?></span>
+                    <span style="display:block;font-size:.78rem;color:var(--gray)"><?= e($row['country'] ?: '—') ?></span>
                   </td>
-                  <td style="max-width:220px;white-space:pre-wrap;word-break:break-word;font-size:.85rem;color:var(--text-mid);"><?= e($row['details']) ?></td>
-                  <td style="white-space:nowrap;font-size:.8rem;color:var(--text-light);"><?= date('M d, Y', strtotime($row['submitted_at'])) ?></td>
+                  <td style="max-width:220px;white-space:pre-wrap;word-break:break-word;font-size:.85rem;color:var(--gray-2);"><?= e($row['details']) ?></td>
+                  <td style="white-space:nowrap;font-size:.8rem;color:var(--gray);"><?= date('M d, Y', strtotime($row['submitted_at'])) ?></td>
                   <td><span class="status-badge status-<?= e($row['status']) ?>"><?= ucfirst(e($row['status'])) ?></span></td>
                   <td>
                     <?php if ($row['status'] === 'pending'): ?>
@@ -266,7 +308,7 @@ try {
             </table>
           </div>
           <?php else: ?>
-          <div style="text-align:center;padding:48px 24px;color:var(--text-mid);">
+          <div style="text-align:center;padding:48px 24px;color:var(--gray-2);">
             <div style="font-size:2rem;margin-bottom:10px;">📭</div>
             <p style="font-weight:600;">No inquiries yet.</p>
             <p style="font-size:.88rem;margin-top:4px;">User submissions will appear here.</p>
@@ -331,7 +373,7 @@ try {
                         <span style="font-size: 1.5rem;"><?= e($post['icon']) ?></span>
                         <div>
                           <strong><?= e($post['title']) ?></strong>
-                          <p style="font-size: .8rem; color: var(--text-mid); max-width: 320px; white-space: pre-wrap; margin-top: 4px;"><?= e($post['content']) ?></p>
+                          <p style="font-size: .8rem; color: var(--gray-2); max-width: 320px; white-space: pre-wrap; margin-top: 4px;"><?= e($post['content']) ?></p>
                         </div>
                       </div>
                     </td>
@@ -341,7 +383,7 @@ try {
                         <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
                         <input type="hidden" name="action" value="delete_blog">
                         <input type="hidden" name="blog_id" value="<?= e((string)$post['id']) ?>">
-                        <button type="submit" class="btn btn-outline btn-sm" style="color: var(--red); border-color: var(--red);">Delete</button>
+                        <button type="submit" class="btn btn-outline btn-sm btn-danger" style="border-radius: 50px;">Delete</button>
                       </form>
                     </td>
                   </tr>
@@ -350,7 +392,7 @@ try {
               </table>
             </div>
             <?php else: ?>
-            <div style="text-align: center; padding: 40px; color: var(--text-light);">
+            <div style="text-align: center; padding: 40px; color: var(--gray);">
               <p>No posts published yet.</p>
             </div>
             <?php endif; ?>
@@ -364,7 +406,7 @@ try {
             <div class="card-header">
               <h2>Add Gallery Item</h2>
             </div>
-            <form method="POST" action="dashboard.php?tab=gallery" style="margin-top: 10px;">
+            <form method="POST" action="dashboard.php?tab=gallery" enctype="multipart/form-data" style="margin-top: 10px;">
               <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
               <input type="hidden" name="action" value="add_gallery">
               
@@ -374,13 +416,13 @@ try {
               </div>
 
               <div class="form-group" style="margin-bottom: 12px;">
-                <label for="icon">Icon Emoji *</label>
-                <input type="text" id="icon" name="icon" placeholder="e.g. 💻, 📢, 🤝, 💡" value="📷" required>
+                <label for="gallery_image">Choose Image File *</label>
+                <input type="file" id="gallery_image" name="gallery_image" accept="image/*" required>
               </div>
 
               <div class="form-group" style="margin-bottom: 12px;">
                 <label for="color_theme">Color Theme *</label>
-                <select id="color_theme" name="color_theme" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--white); font-family: inherit;">
+                <select id="color_theme" name="color_theme">
                   <option value="purple">Purple</option>
                   <option value="yellow">Yellow</option>
                   <option value="green">Green</option>
@@ -415,11 +457,15 @@ try {
                   <?php foreach ($gallery as $item): ?>
                   <tr>
                     <td>
-                      <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 1.5rem;"><?= e($item['icon']) ?></span>
+                      <div style="display: flex; align-items: center; gap: 12px;">
+                        <?php if (preg_match('/\.(jpeg|jpg|png|gif|webp|svg)$/i', $item['icon'])): ?>
+                          <img src="<?= e($item['icon']) ?>" alt="" style="width: 60px; height: 60px; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--border-2); flex-shrink: 0;">
+                        <?php else: ?>
+                          <span style="font-size: 1.8rem; display: block; width: 60px; text-align: center; flex-shrink: 0;"><?= e($item['icon']) ?></span>
+                        <?php endif; ?>
                         <div>
                           <strong><?= e($item['title']) ?></strong>
-                          <p style="font-size: .8rem; color: var(--text-mid); max-width: 320px; white-space: pre-wrap; margin-top: 4px;"><?= e($item['description']) ?></p>
+                          <p style="font-size: .8rem; color: var(--gray-2); max-width: 320px; white-space: pre-wrap; margin-top: 4px;"><?= e($item['description']) ?></p>
                         </div>
                       </div>
                     </td>
@@ -429,7 +475,7 @@ try {
                         <input type="hidden" name="csrf_token" value="<?= csrfToken() ?>">
                         <input type="hidden" name="action" value="delete_gallery">
                         <input type="hidden" name="gallery_id" value="<?= e((string)$item['id']) ?>">
-                        <button type="submit" class="btn btn-outline btn-sm" style="color: var(--red); border-color: var(--red);">Delete</button>
+                        <button type="submit" class="btn btn-outline btn-sm btn-danger" style="border-radius: 50px;">Delete</button>
                       </form>
                     </td>
                   </tr>
@@ -438,7 +484,7 @@ try {
               </table>
             </div>
             <?php else: ?>
-            <div style="text-align: center; padding: 40px; color: var(--text-light);">
+            <div style="text-align: center; padding: 40px; color: var(--gray);">
               <p>No gallery items added yet.</p>
             </div>
             <?php endif; ?>

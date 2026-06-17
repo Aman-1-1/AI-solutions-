@@ -18,64 +18,79 @@ try {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Gallery & Events — AI-Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body style="padding-top: 100px;">
 
-<!-- Navbar -->
-<nav class="navbar" id="navbar">
+<!-- ── Navbar ── -->
+<nav class="navbar scrolled" id="navbar">
   <div class="container">
     <a href="index.php" class="nav-logo">AI<span>Solutions</span></a>
     <div class="nav-links" id="navLinks">
-      <a href="index.php">Homepage</a>
+      <a href="index.php#services">Services</a>
+      <a href="index.php#projects">Projects</a>
+      <a href="index.php#reviews">Reviews</a>
       <a href="blog.php">Blog</a>
       <a href="gallery.php" class="active">Gallery</a>
-      <?php if (isLoggedIn()): ?>
-        <a href="<?= isAdmin() ? 'dashboard.php' : 'user_dashboard.php' ?>" class="nav-cta">Workspace</a>
+      <a href="index.php#events">Events</a>
+      <a href="index.php#contact">Contact</a>
+      <?php if (isAdmin()): ?>
+        <a href="dashboard.php">Dashboard</a>
+        <a href="logout.php" class="nav-cta">Sign Out</a>
+      <?php elseif (isLoggedIn()): ?>
+        <a href="user_dashboard.php">My Account</a>
+        <a href="logout.php" class="nav-cta">Sign Out</a>
       <?php else: ?>
-        <a href="login.php" class="nav-cta">Sign In</a>
+        <a href="login.php">Sign In</a>
+        <a href="register.php" class="nav-cta">Register</a>
       <?php endif; ?>
     </div>
   </div>
 </nav>
 
-<main class="container" style="padding: 60px 24px; max-width: 960px;">
+<main class="container section-pad">
   
-  <div style="margin-bottom: 48px; text-align: center;">
-    <div class="hero-badge"><span class="dot"></span> Team activities & events</div>
-    <h1 style="font-family: 'DM Serif Display', serif; font-size: 2.5rem; font-weight: 400; margin-top: 12px; margin-bottom: 8px;">Our Photo Gallery</h1>
-    <p style="color: var(--text-mid); font-size: 1rem; max-width: 600px; margin: 0 auto;">Check out snapshots from our developer summits, hackathons, team workshops, and company gatherings.</p>
+  <div style="margin-bottom: 56px; text-align: center;" class="reveal visible">
+    <span class="overline">Team &amp; Events</span>
+    <h1 style="font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; margin-top: 8px; margin-bottom: 16px;">Photo Gallery</h1>
+    <p style="color: var(--gray-2); font-size: 1.05rem; max-width: 600px; margin: 0 auto; line-height: 1.7;">
+      Check out snapshots from our developer summits, hackathons, team workshops, and company gatherings.
+    </p>
   </div>
 
-  <div class="features-grid">
+  <div class="gallery-grid">
     <?php if (!empty($gallery)): ?>
-      <?php foreach ($gallery as $item): ?>
-        <?php
-          // Map color theme to background/text colors
-          $bg_color = '#ede9ff';
-          $text_color = 'var(--accent)';
-          if ($item['color_theme'] === 'yellow') {
-              $bg_color = '#fef7e6';
-              $text_color = 'var(--yellow)';
-          } elseif ($item['color_theme'] === 'green') {
-              $bg_color = '#e6f7ee';
-              $text_color = 'var(--green)';
-          } elseif ($item['color_theme'] === 'red') {
-              $bg_color = '#fdeaea';
-              $text_color = 'var(--red)';
-          }
-        ?>
-        <div class="feature-card" style="padding: 0; overflow: hidden; text-align: center;">
-          <div style="height: 180px; background: <?= $bg_color ?>; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-bottom: 1px solid var(--border);">
-            <span style="font-size: 2.5rem;"><?= e($item['icon']) ?></span>
-            <strong style="font-size: 1.05rem; color: <?= $text_color ?>;"><?= e($item['title']) ?></strong>
+      <?php
+        $gcolors = [
+          'purple' => ['bg'=>'rgba(91,79,233,0.15)', 'color'=>'var(--indigo-2)'],
+          'yellow' => ['bg'=>'rgba(251,191,36,0.12)', 'color'=>'#FCD34D'],
+          'green'  => ['bg'=>'rgba(16,185,129,0.12)', 'color'=>'#6EE7B7'],
+          'red'    => ['bg'=>'rgba(239,68,68,0.1)',   'color'=>'#FCA5A5'],
+        ];
+      ?>
+      <?php foreach ($gallery as $i => $item): ?>
+        <?php $c = $gcolors[$item['color_theme']] ?? $gcolors['purple']; ?>
+        <div class="gallery-card reveal visible" style="transition-delay: <?= ($i % 4) * 0.1 ?>s;">
+          <div class="gallery-thumb" style="background:<?= $c['bg'] ?>; color:<?= $c['color'] ?>;">
+            <?php if (preg_match('/\.(jpeg|jpg|png|gif|webp|svg)$/i', $item['icon'])): ?>
+              <img src="<?= e($item['icon']) ?>" alt="<?= e($item['title']) ?>" class="gallery-thumb-image">
+            <?php else: ?>
+              <span><?= e($item['icon']) ?></span>
+              <span class="gallery-thumb-label"><?= e($item['title']) ?></span>
+            <?php endif; ?>
           </div>
-          <p style="padding: 18px; font-size: .88rem; color: var(--text-mid); line-height: 1.5;"><?= e($item['description']) ?></p>
+          <div class="gallery-desc">
+            <strong style="display:block; color:var(--pearl); margin-bottom: 6px; font-size: .9rem;"><?= e($item['title']) ?></strong>
+            <?= e($item['description']) ?>
+          </div>
         </div>
       <?php endforeach; ?>
     <?php else: ?>
-      <div style="grid-column: 1 / -1; text-align: center; padding: 60px 24px; color: var(--text-light);">
-        <div style="font-size: 2.5rem; margin-bottom: 12px;">📷</div>
+      <div style="grid-column: 1 / -1; text-align: center; padding: 60px 24px; color: var(--gray);">
+        <div style="font-size: 2.5rem; margin-bottom: 12px;">📸</div>
         <p style="font-weight: 600;">No gallery items added yet.</p>
       </div>
     <?php endif; ?>
@@ -85,7 +100,15 @@ try {
 
 <footer class="footer">
   <div class="container">
-    <p>&copy; <?= date('Y') ?> AI-Solutions. All rights reserved.</p>
+    <div class="footer-inner">
+      <span class="footer-copy">&copy; <?= date('Y') ?> AI-Solutions. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="index.php">Home</a>
+        <a href="blog.php">Blog</a>
+        <a href="gallery.php">Gallery</a>
+        <a href="index.php#contact">Contact</a>
+      </div>
+    </div>
   </div>
 </footer>
 

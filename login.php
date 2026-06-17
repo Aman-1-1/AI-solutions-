@@ -50,6 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Sign In — AI-Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -76,13 +79,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <label for="password">Password</label>
         <input type="password" id="password" name="password" placeholder="••••••••" required>
       </div>
-      <button type="submit" class="btn btn-primary btn-submit" style="margin-top:6px;">Sign In</button>
+      <button type="submit" class="btn btn-primary" style="margin-top:10px; width:100%; justify-content:center;">Sign In</button>
     </form>
-    <p style="margin-top:20px;font-size:.85rem;color:var(--text-mid);">
-      No account? <a href="register.php" style="font-weight:700;color:var(--accent);">Register here</a>
+    <p style="margin-top:20px;font-size:.85rem;color:var(--gray-2);">
+      Don't have an account? <a href="register.php" style="font-weight:700;color:var(--cyan);">Register here</a>
     </p>
-    <p style="margin-top:8px;font-size:.82rem;">
-      <a href="index.php" style="color:var(--text-light);">← Back to Homepage</a>
+    <p style="margin-top:12px;font-size:.82rem;">
+      <a href="index.php" style="color:var(--gray);">← Back to Homepage</a>
     </p>
   </div>
 </div>

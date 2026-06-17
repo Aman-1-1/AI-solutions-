@@ -39,6 +39,9 @@ $pendingCount = $totalInquiries - $verifiedCount;
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>My Account — AI-Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -52,8 +55,8 @@ $pendingCount = $totalInquiries - $verifiedCount;
       <a href="index.php#contact">✉️ &nbsp;New Request</a>
     </nav>
     <div class="sidebar-footer">
-      <p style="font-size:.78rem;color:var(--text-light);margin-bottom:8px;">
-        Signed in as <strong style="color:var(--text)"><?= e($username) ?></strong>
+      <p style="font-size:.78rem;color:var(--gray);margin-bottom:8px;">
+        Signed in as <strong style="color:var(--pearl)"><?= e($username) ?></strong>
       </p>
       <a href="logout.php" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;">Sign Out</a>
     </div>
@@ -107,18 +110,18 @@ $pendingCount = $totalInquiries - $verifiedCount;
               <tr>
                 <td><span class="status-badge status-<?= e($row['status']) ?>"><?= ucfirst(e($row['status'])) ?></span></td>
                 <td>
-                  <span style="font-weight:600;"><?= e($row['company'] ?: '—') ?></span>
-                  <span style="display:block;font-size:.78rem;color:var(--text-light);"><?= e($row['job_title'] ?: '—') ?></span>
+                  <span style="font-weight:600; color:var(--pearl);"><?= e($row['company'] ?: '—') ?></span>
+                  <span style="display:block;font-size:.78rem;color:var(--gray);"><?= e($row['job_title'] ?: '—') ?></span>
                 </td>
-                <td style="max-width:280px;white-space:pre-wrap;word-break:break-word;font-size:.85rem;color:var(--text-mid);"><?= e($row['details']) ?></td>
-                <td style="white-space:nowrap;font-size:.8rem;color:var(--text-light);"><?= date('M d, Y', strtotime($row['submitted_at'])) ?></td>
+                <td style="max-width:280px;white-space:pre-wrap;word-break:break-word;font-size:.85rem;color:var(--gray-2);"><?= e($row['details']) ?></td>
+                <td style="white-space:nowrap;font-size:.8rem;color:var(--gray);"><?= date('M d, Y', strtotime($row['submitted_at'])) ?></td>
               </tr>
               <?php endforeach; ?>
             </tbody>
           </table>
         </div>
         <?php else: ?>
-        <div style="text-align:center;padding:48px 24px;color:var(--text-mid);">
+        <div style="text-align:center;padding:48px 24px;color:var(--gray-2);">
           <div style="font-size:2rem;margin-bottom:10px;">📩</div>
           <p style="font-weight:600;">No requests yet.</p>
           <p style="font-size:.88rem;margin-top:4px;margin-bottom:20px;">Submit your first inquiry to get started.</p>
